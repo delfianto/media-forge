@@ -2,7 +2,7 @@
 name = "media-forge"
 version = "0.2.1"
 edition = "2024"
-rust-version = "1.100.0"
+rust-version = "1.100.1"
 license = "MIT"
 
 [lib]
@@ -29,7 +29,7 @@ rayon = "1.12"
 serde = { version = "1.0", features = ["derive"] }
 ssimulacra2 = "0.5.1"
 thiserror = "2.0"
-walkdir = "2.5"
+walkdir = "3.1"
 zip = "9.8"
 
 [dev-dependencies]

@@ -45,7 +45,7 @@ makepkg -si
 
 ### Build from source
 
-Source builds require Rust 1.100.0 or later.
+Source builds require Rust 1.100.1 or later.
 
 ```bash
 git clone https://github.com/delfianto/media-forge.git
