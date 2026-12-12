@@ -10,7 +10,7 @@ depends=('glibc' 'libgcc' 'dav1d')
 makedepends=('cargo')
 options=('!strip' '!debug')
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('0edd474c7f8d7767c3fdc1a41cf3a127ed09a84b18eaa43562fa1aaf41dcb253')
+sha256sums=('59a02972d691c8f04df47231e476dcc9632c0a13668abb47db189d376ea9b382')
 
 build() {
     cd "$srcdir/$pkgname-$pkgver"

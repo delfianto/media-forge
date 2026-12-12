@@ -13,6 +13,6 @@ pkgbase = media-forge
 	options = !strip
 	options = !debug
 	source = https://github.com/delfianto/media-forge/releases/download/v0.2.2/media-forge-0.2.2.tar.gz
-	sha256sums = 0edd474c7f8d7767c3fdc1a41cf3a127ed09a84b18eaa43562fa1aaf41dcb253
+	sha256sums = 59a02972d691c8f04df47231e476dcc9632c0a13668abb47db189d376ea9b382
 
 pkgname = media-forge
