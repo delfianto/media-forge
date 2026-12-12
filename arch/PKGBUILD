@@ -14,6 +14,7 @@ sha256sums=('59a02972d691c8f04df47231e476dcc9632c0a13668abb47db189d376ea9b382')
 
 build() {
     cd "$srcdir/$pkgname-$pkgver"
+    unset CFLAGS CXXFLAGS LDFLAGS RUSTFLAGS
     cargo build --release --locked
 }
 
