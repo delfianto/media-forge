@@ -7,13 +7,18 @@ url='https://github.com/delfianto/media-forge'
 license=('MIT')
 groups=('tc')
 depends=('glibc' 'libgcc' 'dav1d')
+makedepends=('cargo')
 options=('!strip' '!debug')
-_archive="media-forge-v$pkgver-linux-x86_64"
-source=("$url/releases/download/v$pkgver/$_archive.tar.gz")
-sha256sums=('92764a7e87137a7ac5137d4e956e0868bf946f086384af48589c083088241156')
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('0edd474c7f8d7767c3fdc1a41cf3a127ed09a84b18eaa43562fa1aaf41dcb253')
+
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+    cargo build --release --locked
+}
 
 package() {
-    cd "$srcdir/$_archive"
-    install -Dm0755 media-forge "$pkgdir/usr/bin/media-forge"
+    cd "$srcdir/$pkgname-$pkgver"
+    install -Dm0755 target/release/media-forge "$pkgdir/usr/bin/media-forge"
     install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

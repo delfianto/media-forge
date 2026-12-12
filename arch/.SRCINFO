@@ -6,12 +6,13 @@ pkgbase = media-forge
 	arch = x86_64
 	groups = tc
 	license = MIT
+	makedepends = cargo
 	depends = glibc
 	depends = libgcc
 	depends = dav1d
 	options = !strip
 	options = !debug
-	source = https://github.com/delfianto/media-forge/releases/download/v0.2.2/media-forge-v0.2.2-linux-x86_64.tar.gz
-	sha256sums = 92764a7e87137a7ac5137d4e956e0868bf946f086384af48589c083088241156
+	source = https://github.com/delfianto/media-forge/releases/download/v0.2.2/media-forge-0.2.2.tar.gz
+	sha256sums = 0edd474c7f8d7767c3fdc1a41cf3a127ed09a84b18eaa43562fa1aaf41dcb253
 
 pkgname = media-forge
