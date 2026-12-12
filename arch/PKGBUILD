@@ -1,6 +1,6 @@
 pkgname=media-forge
-pkgver=0.2.1.tc
-pkgrel=2
+pkgver=0.2.2
+pkgrel=1
 pkgdesc='AVIF and WebP conversion, image quality scoring, and CBZ archives'
 arch=('x86_64')
 url='https://github.com/delfianto/media-forge'
