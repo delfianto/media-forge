@@ -9,12 +9,9 @@ pkgbase = media-forge
 	depends = glibc
 	depends = libgcc
 	depends = dav1d
-	provides = media-forge-bin=0.2.2-1
-	conflicts = media-forge-bin
-	replaces = media-forge-bin
 	options = !strip
 	options = !debug
-	source = https://github.com/delfianto/media-forge/releases/download/arch-v0.2.2-1/media-forge-v0.2.2-linux-x86_64.tar.gz
-	sha256sums = 9711f3599252c1e35c366816154104fe480ae2a4907e3d97bd84ddf73e9c7f53
+	source = https://github.com/delfianto/media-forge/releases/download/v0.2.2/media-forge-v0.2.2-linux-x86_64.tar.gz
+	sha256sums = 92764a7e87137a7ac5137d4e956e0868bf946f086384af48589c083088241156
 
 pkgname = media-forge
