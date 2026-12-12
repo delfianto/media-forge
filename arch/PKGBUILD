@@ -5,6 +5,7 @@ pkgdesc='AVIF and WebP conversion, image quality scoring, and CBZ archives'
 arch=('x86_64')
 url='https://github.com/delfianto/media-forge'
 license=('MIT')
+groups=('tc')
 depends=('glibc' 'libgcc' 'dav1d')
 provides=("media-forge-bin=$pkgver-$pkgrel")
 conflicts=('media-forge-bin')

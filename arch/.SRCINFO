@@ -4,6 +4,7 @@ pkgbase = media-forge
 	pkgrel = 2
 	url = https://github.com/delfianto/media-forge
 	arch = x86_64
+	groups = tc
 	license = MIT
 	depends = glibc
 	depends = libgcc
