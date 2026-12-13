@@ -87,6 +87,33 @@ justfile                   canonical local workflows
   `theme::font` / `theme::dim` so the persisted UI scale (default 125%) keeps
   working. Raw `px` is reserved for 1px borders, separators, and caret width.
 
+## Rust builds
+
+Run commands from the repository root. Use `cargo check` for quick feedback.
+
+| Task | Command |
+| --- | --- |
+| Build for development | `just build --debug` |
+| Run `media-forge` in development | `just run` followed by program arguments |
+| Build with moderate optimization and incremental compilation | `just fast` |
+| Run the optimized local build | `cargo run --profile fast --bin media-forge -- <args>` |
+| Build for distribution with UPX | `just build` |
+
+The optional `fast` profile skips LTO and UPX. It creates separate artifacts
+under `target/fast/`. Keep `just install` on the release build.
+
+Keep CPU and linker flags in Cargo configuration. Switching `RUSTFLAGS`
+between commands can force a rebuild. For slow builds, start with
+`cargo build --timings` and check `sccache --show-stats` when available.
+
+In the shared checkout, local dev and test builds use incremental compilation.
+The 20 GiB limit applies only to `sccache`. Weekly cleanup removes
+incremental state after 7 days without writes and other intermediates after
+30 days. Avoid routine `cargo clean` calls so the next build can reuse work.
+
+For CLI-only work, use `cargo check -p media-forge`. For the GUI, use
+`just gui`. Both workspace binaries are included in `just fast` and `just build`.
+
 ## Validation
 
 Run the repository gate before declaring a change complete:
@@ -101,9 +128,8 @@ For release-sensitive changes, also run:
 cargo build --release --workspace
 ```
 
-`just build` is different: it enables native-CPU optimization and requires UPX,
-and it compresses both `media-forge` and `media-forge-gui`. Use it when
-validating that deployment path specifically.
+`just build` inherits Cargo’s CPU flags and requires UPX to compress both
+`media-forge` and `media-forge-gui`. Use it when validating that deployment path.
 
 Real-media tests:
 

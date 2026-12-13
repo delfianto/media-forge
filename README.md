@@ -65,7 +65,7 @@ cd media-forge
 cargo build --release --workspace
 ```
 
-The included `justfile` can build native-CPU-optimized binaries and install
+The included `justfile` can build optimized binaries and install
 them to `~/.local/bin`. Its release path also requires UPX:
 
 ```bash
@@ -297,9 +297,10 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 ```
 
-Use `cargo build --release --workspace` for a portable release build (both
-binaries). `just build` adds `-C target-cpu=native` and UPX compression, so its
-output is intended for the machine class on which it was built.
+Use `just run` to run the CLI in development or `just fast` to build both
+binaries with moderate optimization. `just build` adds UPX compression to
+`cargo build --release --workspace`. All three use Cargo's configured CPU
+flags. For portable builds, avoid `target-cpu=native`.
 
 Real-media tests are ignored by default because they need FFmpeg on `PATH`:
 
