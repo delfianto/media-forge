@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Media Forge
+GenericName=Media Converter
+Comment=Batch image and video conversion
+Exec=media-forge-gui %F
+Icon=applications-multimedia
+Terminal=false
+Categories=AudioVideo;Video;Graphics;
+MimeType=video/x-matroska;video/mp4;video/quicktime;video/webm;video/x-msvideo;image/jpeg;image/png;image/tiff;image/bmp;
+StartupWMClass=media-forge-gui

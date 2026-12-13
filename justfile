@@ -32,7 +32,7 @@
 # Space-separated cargo binary names (must match [[bin]].name / package default).
 # Single-bin:  bins := "zentools"
 # Multi-bin:   bins := "nvprime nvprime-sys"
-bins := "media-forge"
+bins := "media-forge media-forge-gui"
 
 # Binary `run` invokes (must be one of `bins`). Single-bin: same as bins.
 primary := "media-forge"
@@ -48,9 +48,9 @@ links := ""
 
 # Safe unit gate (`just test`). Override when bare `cargo test` is unsafe
 # (e.g. llama.rs pulls live_* integration binaries).
-#   default:  test_unit := "cargo test"
+#   default:  test_unit := "cargo test --workspace"
 #   llama.rs: test_unit := "cargo test --lib --test cli --test api -- --test-threads=1"
-test_unit := "cargo test"
+test_unit := "cargo test --workspace"
 
 # Integration / live suite (`just test --integration` / `--run-all`).
 # Empty = those flags error (most repos). Set only when a real suite exists:
@@ -85,10 +85,10 @@ build *flags:
         esac
     done
     if [ "$debug" -eq 1 ]; then
-        cargo build
+        cargo build --workspace
         exit 0
     fi
-    RUSTFLAGS="-C target-cpu=native" cargo build --release
+    RUSTFLAGS="-C target-cpu=native" cargo build --release --workspace
     if ! command -v upx >/dev/null 2>&1; then
         echo "build: upx not found in PATH" >&2
         exit 1
@@ -106,6 +106,15 @@ build *flags:
 # Run the primary binary (release) with arguments
 run *args:
     cargo run --release --bin {{primary}} -- {{args}}
+
+# Launch the native GPUI GUI, optionally with a source file argument
+gui *args:
+    cargo run -p media-forge-gui -- {{args}}
+
+# Install the desktop launcher into the per-user applications directory
+install-desktop:
+    install -Dm644 media-forge-gui.desktop ~/.local/share/applications/media-forge-gui.desktop
+    echo "installed ~/.local/share/applications/media-forge-gui.desktop"
 
 # Tests — one recipe, flags select the suite:
 #   just test                         safe unit only (test_unit)
@@ -200,9 +209,9 @@ format *flags:
         cargo fmt --all -- --check
     fi
 
-# Lint — warnings denied (CI gate)
+# Lint — warnings denied (CI gate, whole workspace)
 lint:
-    cargo clippy --all-targets --all-features -- -D warnings
+    cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 # Full local gate: format check + lint + safe unit tests (mirrors CI)
 full-gate:

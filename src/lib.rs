@@ -8,6 +8,7 @@
 pub mod constants;
 pub mod image;
 pub mod ui;
+pub mod video;
 pub mod walker;
 
 use crate::constants::{DEFAULT_CPU_RATIO, MAX_CPU_RATIO};
@@ -19,6 +20,11 @@ pub static SHUTDOWN: AtomicBool = AtomicBool::new(false);
 
 /// Supported image extensions for conversion (excludes already-optimal formats).
 pub const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "tiff", "bmp"];
+
+/// Video container extensions discovered by `media-forge video batch`.
+pub const VIDEO_EXTENSIONS: &[&str] = &[
+    "mkv", "mp4", "m4v", "mov", "avi", "webm", "ts", "m2ts", "mpg", "mpeg", "wmv", "flv", "ogv",
+];
 
 /// Supported archive extensions for image extraction.
 pub const ARCHIVE_EXTENSIONS: &[&str] = &["zip", "cbz"];

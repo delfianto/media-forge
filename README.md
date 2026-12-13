@@ -1,26 +1,39 @@
 # Media Forge
 
-A focused Linux CLI for batch-converting still images to AVIF or WebP,
-measuring image quality with SSIMULACRA2, and building CBZ archives.
+A native Linux media conversion workstation, shipped as two binaries:
 
-Media Forge is intentionally image-only. Video analysis, quality targeting,
-and transcoding belong in
-[media-agents](https://github.com/delfianto/media-agents), not this project.
+- **`media-forge`** — the scriptable CLI.
+- **`media-forge-gui`** — a native GPUI desktop app built on the same Rust core.
+
+Both share one engine and one persisted state model. Encoder argv construction,
+probing, filename templating, queue/history/profiles, and tool discovery all
+live in the same library, so GUI and CLI jobs produce identical FFmpeg output.
 
 ## Features
 
 - Batch AVIF and WebP conversion with configurable quality and speed
 - Native SSIMULACRA2 comparison for still images
-- ZIP/CBZ image extraction and conversion
-- CBZ creation with natural page ordering
-- Parallel processing with progress reporting
-- Directory structure and modification-time preservation
+- ZIP/CBZ image extraction, conversion, and CBZ creation
+- Video probing and encoding through the system FFmpeg
+  (x264, x265, SVT-AV1, and macOS VideoToolbox)
+- HDR10 mastering-display/content-light preservation for x265 and SVT-AV1
+- Audio/subtitle track selection, audio re-encoding, trim, crop, scale,
+  rotate, flips, and deinterlacing
+- Persistent encode queue, history, reusable profiles, and filename templating
+- Native GPU-rendered GUI with live command preview and progress
 
 ## Requirements
 
 - Linux
-- `clang`, `nasm`, `pkg-config`, and the dav1d development library
-- No GPU or FFmpeg dependency
+- Rust 1.100.1 or later to build from source
+- Image conversion: `clang`, `nasm`, `pkg-config`, and the dav1d development
+  library. No GPU or FFmpeg dependency for images.
+- GUI build/runtime: Wayland and/or X11 development libraries, fontconfig,
+  libxkbcommon, libxcb, and a Vulkan or OpenGL driver. On Arch:
+  `wayland libxkbcommon libxcb libxkbcommon-x11 fontconfig vulkan-icd-loader`.
+  Native file dialogs use `xdg-desktop-portal` with a file-chooser backend.
+- Video: **FFmpeg and FFprobe are never bundled.** Put them on `PATH` or point
+  at them in Settings / the CLI `--ffmpeg` and `--ffprobe` flags.
 
 AVIF encoding is CPU- and memory-intensive and uses modern SIMD instructions
 where available. Hardware instability or an unstable overclock can become
@@ -30,36 +43,60 @@ visible during large conversion jobs.
 
 ### Arch Linux (x86_64)
 
-The package installs `media-forge`. Executables are installed under `/usr/bin`.
+The package installs `media-forge`, `media-forge-gui`, and the desktop
+launcher. Executables are installed under `/usr/bin`.
 
-Download the `media-forge` package from [GitHub Releases](https://github.com/delfianto/media-forge/releases/latest)
-and install it with `sudo pacman -U ./<package-file>`. If pacman asks to remove the
-previous package, answer `y`. You can also build the package from the
+Download the package from [GitHub Releases](https://github.com/delfianto/media-forge/releases/latest)
+and install it with `sudo pacman -U ./<package-file>`. If pacman asks to remove
+the previous package, answer `y`. You can also build the package from the
 checksum-verified release archive with `makepkg -si`:
 
-```sh
-git clone --branch v0.2.2 https://github.com/delfianto/media-forge.git
+```bash
+git clone --branch v0.3.0 https://github.com/delfianto/media-forge.git
 cd media-forge/arch
 makepkg -si
 ```
 
 ### Build from source
 
-Source builds require Rust 1.100.1 or later.
-
 ```bash
 git clone https://github.com/delfianto/media-forge.git
 cd media-forge
-cargo build --release
+cargo build --release --workspace
 ```
 
-The included `justfile` can build a native-CPU optimized binary and install it
-to `~/.local/bin`. Its release path also requires UPX:
+The included `justfile` can build native-CPU-optimized binaries and install
+them to `~/.local/bin`. Its release path also requires UPX:
 
 ```bash
 just build
 just install
+just install-desktop
 ```
+
+## Native GUI
+
+![Media Forge Convert screen](docs/screenshots/convert.png)
+
+`media-forge-gui` is a native **GPUI 0.3** desktop app — no Tauri, Svelte, or
+embedded webview. It shares the encoder engine, probe/track logic, filename
+templating, and persisted queue/history/profile models with the CLI.
+
+```bash
+media-forge-gui                 # open the app
+media-forge-gui movie.mkv       # open with a source already loaded
+```
+
+Five screens — **Convert**, **Queue**, **History**, **Profiles**, and
+**Settings** — cover encoder setup, live encode progress and logs, queue
+management, history re-apply, reusable profiles, tool detection, naming
+templates, and a persisted UI scale (125% default, adjustable in Settings).
+Encoding runs on a worker thread through the shared FFmpeg runner; the preview
+is a still frame.
+
+See the **[native GUI tour](docs/README.md)** for every screen capture, the
+UI-scale system, worker/queue internals, persistence details, and native parity
+notes.
 
 ## Image conversion
 
@@ -100,9 +137,7 @@ Convertible inputs: JPEG, PNG, TIFF, and BMP. Existing AVIF/WebP files and
 animated GIF/APNG files are copied without re-encoding. ZIP and CBZ inputs are
 extracted and their supported images are converted.
 
-Video files are intentionally ignored; Media Forge no longer performs or
-proxies video operations. Use
-[media-agents](https://github.com/delfianto/media-agents) for video workflows.
+Video files are ignored by the image pipeline.
 
 ### AVIF settings
 
@@ -153,25 +188,146 @@ Cleanup is destructive and therefore guarded by confirmation. Use
 `--dry-run --cleanup` first. The archive is verified before its source folder
 is removed.
 
+## Video
+
+### Probe
+
+```bash
+media-forge video probe movie.mkv
+media-forge video probe movie.mkv --json
+```
+
+The probe reports resolution, codec, pixel format, bit depth, duration, frame
+rate, bitrate, color metadata, HDR10 presence, and every audio/subtitle track
+with type-relative indices.
+
+### Encode one file
+
+```bash
+# x265, default CRF 22, 10-bit
+media-forge video encode movie.mkv
+
+# Explicit output, x264 bitrate mode with two passes
+media-forge video encode movie.mkv -o movie-x264.mkv \
+  --encoder x264 --bitrate-kbps 4000 --two-pass
+
+# SVT-AV1 at speed 6 / CRF 28, keeping English and Japanese audio
+media-forge video encode movie.mkv \
+  --encoder svt-av1 --speed 6 --crf 28 \
+  --audio-lang eng,jpn --subtitle-lang eng
+
+# Trim and scale
+media-forge video encode movie.mkv \
+  --start 30 --end 90 --scale 1920x --crop 0:0:0:0
+
+# Print the exact FFmpeg argv without running it
+media-forge video encode movie.mkv --dry-run
+```
+
+Key flags:
+
+| Flag | Description |
+| --- | --- |
+| `-e`, `--encoder` | `x265`, `x264`, `svt-av1`, `h264-videotoolbox`, `hevc-videotoolbox` |
+| `--preset` | x264/x265 preset (default `medium`) |
+| `--crf` | Quality; defaults per encoder |
+| `--pix-fmt` | x265 pixel format (default `yuv420p10le`) |
+| `--bitrate-kbps` | Switch from CRF to bitrate mode |
+| `--two-pass` | Classic two-pass bitrate encode (x264/x265) |
+| `--speed`, `--svt-tune` | SVT-AV1 speed and tune |
+| `--quality` | VideoToolbox quality, 0–100 (higher is better) |
+| `--start`, `--end` | Trim range in seconds |
+| `--exact-seek` | Frame-accurate trim instead of keyframe-snapping |
+| `--deinterlace` | `yadif` |
+| `--crop T:B:L:R` | Crop pixels from each edge |
+| `--scale WxH` | One side may be omitted to preserve aspect |
+| `--rotate 0\|90\|180\|270`, `--hflip`, `--vflip` | Geometry |
+| `--audio-lang`, `--subtitle-lang` | Keep comma-separated ISO-639 languages |
+| `--no-audio`, `--no-subs` | Drop a track family |
+| `--naming` | Output template override |
+| `--ffmpeg`, `--ffprobe` | Binary overrides |
+| `--overwrite` | Replace an existing output |
+| `--dry-run` | Print commands only |
+| `-v`, `--verbose` | Stream FFmpeg's stderr |
+
+### Batch
+
+```bash
+media-forge video batch ./movies --dest ./encoded --encoder x265 --recursive
+```
+
+`batch` discovers video files (`mkv`, `mp4`, `mov`, `webm`, `ts`, `avi`, …)
+and preserves relative subdirectories. Existing outputs are skipped unless
+`--overwrite` is set, so an interrupted batch can be resumed safely.
+
+### Filename templates
+
+Output names come from `{variable}` templates. The default is
+`{source}-{encoder}`. Pre-encode variables include `source`, `encoder`,
+`preset`, `crf`, `pix_fmt`, `resolution`, `source_resolution`,
+`source_duration`, `source_fps`, `source_codec`, `bitrate`, `hdr`, and color
+metadata. Post-encode variables (`filesize`, `encode_time`, bitrates) are
+resolved by renaming the file after a successful encode.
+
+Templates live in `config.json` and are editable from the GUI Settings screen.
+Unknown `{tokens}` are left literal so a typo is visible rather than silently
+dropped.
+
+### HDR10
+
+x265 and SVT-AV1 outputs automatically re-inject the source's HDR10
+mastering-display and content-light-level metadata. x265 uses the HEVC
+fixed-point scale; SVT-AV1 uses decimal chromaticity/nits. Both paths are
+covered by round-trip tests against real fixtures.
+
 ## Development
 
 ```bash
 just full-gate
 just build --debug
+just gui movie.mkv
 ```
 
-The full local gate runs formatting checks, Clippy with warnings denied, and
-the test suite. The equivalent Cargo commands are:
+`just full-gate` runs formatting checks, Clippy with warnings denied across the
+workspace, and the test suite. The equivalent Cargo commands are:
 
 ```bash
 cargo fmt --all -- --check
-cargo test --all-targets
-cargo clippy --all-targets --all-features -- -D warnings
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace
 ```
 
-Use `cargo build --release` for a portable release build. `just build` adds
-`-C target-cpu=native` and UPX compression, so its output is intended for the
-machine class on which it was built.
+Use `cargo build --release --workspace` for a portable release build (both
+binaries). `just build` adds `-C target-cpu=native` and UPX compression, so its
+output is intended for the machine class on which it was built.
+
+Real-media tests are ignored by default because they need FFmpeg on `PATH`:
+
+```bash
+cargo test --workspace -- --ignored
+```
+
+### Repository layout
+
+```text
+src/image/              image conversion, SSIMULACRA2, CBZ, reports
+src/video/              shared Tauri-free video engine and CLI video commands
+gui/                    native GPUI desktop app (media-forge-gui)
+docs/README.md           native GUI tour and deeper implementation notes
+docs/screenshots/       captures of the real native GUI
+tests/                  CLI/integration tests and media fixtures
+justfile                local build/test/install workflows
+```
+
+`src/video/` contains no GUI or IPC dependencies; both binaries build on it.
+
+## Scope
+
+Media Forge intentionally does not implement video quality metrics (VMAF,
+SSIMULACRA2 for video), GPU video metrics, or a video playback surface. The
+GUI's preview is a still frame. Agent-oriented video workflows remain in
+[media-agents](https://github.com/delfianto/media-agents); this repository owns
+the encoder engine, the CLI, and the desktop app.
 
 ## Safety
 

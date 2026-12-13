@@ -31,13 +31,9 @@ jobs:
       - name: System build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm clang pkg-config libdav1d-dev
-
-      # Optional — only for crates that need native libs at build time:
-      # - name: System build dependencies
-      #   run: |
-      #     sudo apt-get update
-      #     sudo apt-get install -y <packages>
+          sudo apt-get install -y nasm clang pkg-config libdav1d-dev \
+            libfontconfig-dev libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libxcb1-dev libvulkan1
 
       - name: format
         run: just format --check-only
@@ -46,7 +42,7 @@ jobs:
         run: just lint
 
       - name: build
-        run: cargo build --all-targets --verbose
+        run: cargo build --workspace --all-targets --verbose
 
       - name: test
         run: just test

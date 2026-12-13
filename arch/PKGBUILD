@@ -1,29 +1,33 @@
 pkgname=media-forge
-pkgver=0.2.2
+pkgver=0.3.0
 pkgrel=1
-pkgdesc='AVIF and WebP conversion, image quality scoring, and CBZ archives'
+pkgdesc='Image and video conversion CLI plus a native GPUI desktop app'
 arch=('x86_64')
 url='https://github.com/delfianto/media-forge'
 license=('MIT')
 groups=('tc')
-depends=('glibc' 'libgcc' 'dav1d')
-makedepends=('cargo')
+depends=('glibc' 'libgcc' 'dav1d' 'fontconfig' 'libxkbcommon' 'libxcb' 'wayland' 'vulkan-icd-loader')
+makedepends=('cargo' 'clang' 'nasm' 'pkgconf' 'fontconfig' 'libxkbcommon' 'libxkbcommon-x11' 'libxcb' 'wayland' 'vulkan-icd-loader')
+optdepends=('ffmpeg: video encoding, probing, and thumbnails')
 options=('!strip' '!debug')
 PKGDEST="$startdir/pkg"
 SRCDEST="$startdir/src"
 BUILDDIR="$startdir/src/build"
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('59a02972d691c8f04df47231e476dcc9632c0a13668abb47db189d376ea9b382')
+# Regenerate with `makepkg -g >> PKGBUILD` from the tagged v$pkgver tarball.
+sha256sums=('SKIP')
 
 build() {
     mkdir -p "$startdir/pkg"
     cd "$srcdir/$pkgname-$pkgver"
     unset CFLAGS CXXFLAGS LDFLAGS RUSTFLAGS
-    cargo build --release --locked
+    cargo build --release --locked --workspace
 }
 
 package() {
     cd "$srcdir/$pkgname-$pkgver"
     install -Dm0755 target/release/media-forge "$pkgdir/usr/bin/media-forge"
+    install -Dm0755 target/release/media-forge-gui "$pkgdir/usr/bin/media-forge-gui"
+    install -Dm0644 media-forge-gui.desktop "$pkgdir/usr/share/applications/media-forge-gui.desktop"
     install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

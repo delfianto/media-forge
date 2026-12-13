@@ -1,0 +1,45 @@
+[package]
+name = "media-forge-gui"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "Media Forge GUI — native GPUI front end for image and video encoding"
+
+[[bin]]
+name = "media-forge-gui"
+path = "src/main.rs"
+
+[dependencies]
+media-forge = { path = ".." }
+gpui = "0.3.0"
+gpui_platform = { version = "0.3.0", features = ["wayland", "x11"] }
+anyhow = "1.0"
+base64 = "0.23"
+crossbeam-channel = "0.5.17"
+serde_json = "1.0"
+time = "0.3"
+uuid = { version = "1.29", features = ["v4"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+# UI code: these pedantic lints fight view builders, long element chains, and
+# token literals without catching real defects.
+unreadable_literal = "allow"
+too_many_lines = "allow"
+map_unwrap_or = "allow"
+unused_self = "allow"
+needless_pass_by_value = "allow"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+unusual_byte_groupings = "allow"
+doc_markdown = "allow"
+assigning_clones = "allow"
+large_enum_variant = "allow"
