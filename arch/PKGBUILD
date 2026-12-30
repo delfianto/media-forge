@@ -6,7 +6,7 @@ arch=('x86_64')
 url='https://github.com/delfianto/media-forge'
 license=('MIT')
 groups=('tc')
-depends=('glibc' 'libgcc' 'dav1d' 'fontconfig' 'libxkbcommon' 'libxcb' 'wayland' 'vulkan-icd-loader')
+depends=('glibc' 'libgcc' 'dav1d' 'fontconfig' 'libxkbcommon-x11' 'libxkbcommon' 'libxcb' 'wayland' 'vulkan-icd-loader' 'adwaita-fonts')
 makedepends=('cargo' 'clang' 'nasm' 'pkgconf' 'fontconfig' 'libxkbcommon' 'libxkbcommon-x11' 'libxcb' 'wayland' 'vulkan-icd-loader')
 optdepends=('ffmpeg: video encoding, probing, and thumbnails')
 options=('!strip' '!debug')
@@ -14,13 +14,11 @@ PKGDEST="$startdir/pkg"
 SRCDEST="$startdir/src"
 BUILDDIR="$startdir/src/build"
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-# Regenerate with `makepkg -g >> PKGBUILD` from the tagged v$pkgver tarball.
-sha256sums=('SKIP')
+sha256sums=('5a4346d1e9ee33ebade145877fd2e8a2778d862f3f9b863364b4f9b6eab47109')
 
 build() {
     mkdir -p "$startdir/pkg"
     cd "$srcdir/$pkgname-$pkgver"
-    unset CFLAGS CXXFLAGS LDFLAGS RUSTFLAGS
     cargo build --release --locked --workspace
 }
 
