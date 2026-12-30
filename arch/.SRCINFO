@@ -20,14 +20,16 @@ pkgbase = media-forge
 	depends = libgcc
 	depends = dav1d
 	depends = fontconfig
+	depends = libxkbcommon-x11
 	depends = libxkbcommon
 	depends = libxcb
 	depends = wayland
 	depends = vulkan-icd-loader
+	depends = adwaita-fonts
 	optdepends = ffmpeg: video encoding, probing, and thumbnails
 	options = !strip
 	options = !debug
 	source = https://github.com/delfianto/media-forge/releases/download/v0.3.0/media-forge-0.3.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = 5a4346d1e9ee33ebade145877fd2e8a2778d862f3f9b863364b4f9b6eab47109
 
 pkgname = media-forge
